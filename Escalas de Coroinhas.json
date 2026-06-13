@@ -1,0 +1,1233 @@
+{
+  "name": "Escalas de Coroinhas",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Missas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        112
+      ],
+      "id": "5e89b353-518f-46d8-b6cf-d29d8f4f9aaf",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1122971704,
+          "mode": "list",
+          "cachedResultName": "Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=1122971704"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -208
+      ],
+      "id": "9c96d238-7746-4470-aec0-80bb8caebb9c",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2006224172,
+          "mode": "list",
+          "cachedResultName": "Restricoes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=2006224172"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "0ed95216-8e48-4445-975e-a6e96528723e",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =========================================================================\n// ALGORITMO v8 – RESTRIÇÕES ABSOLUTAS + MÚLTIPLAS DUPLAS + JUSTIÇA DE CICLO\n// =========================================================================\n\nfunction normalizarNome(nome) {\n  if (!nome) return '';\n  const mapaAcentos = {\n    'á': 'a', 'à': 'a', 'ã': 'a', 'â': 'a', 'ä': 'a',\n    'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',\n    'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',\n    'ó': 'o', 'ò': 'o', 'õ': 'o', 'ô': 'o', 'ö': 'o',\n    'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',\n    'ç': 'c', 'ñ': 'n'\n  };\n  let resultado = String(nome || '').toUpperCase().trim();\n  for (let acento in mapaAcentos) {\n    resultado = resultado.replace(new RegExp(acento, 'gi'), mapaAcentos[acento]);\n  }\n  resultado = resultado.replace(/[^A-Z0-9\\s]/g, '');\n  return resultado;\n}\n\nfunction normalizarData(dataStr) {\n  if (!dataStr) return null;\n  if (typeof dataStr === 'string' && dataStr.match(/^\\d{4}-\\d{2}-\\d{2}/)) {\n    const data = new Date(dataStr);\n    if (!isNaN(data.getTime())) return new Date(Date.UTC(data.getFullYear(), data.getMonth(), data.getDate()));\n  }\n  const partes = dataStr.split('/');\n  if (partes.length === 3) {\n    let dia = parseInt(partes[0], 10);\n    let mes = parseInt(partes[1], 10) - 1;\n    let ano = parseInt(partes[2], 10);\n    if (ano < 100) ano = 2000 + ano;\n    return new Date(Date.UTC(ano, mes, dia, 12, 0, 0));\n  }\n  const data = new Date(dataStr);\n  if (!isNaN(data.getTime())) return new Date(Date.UTC(data.getFullYear(), data.getMonth(), data.getDate()));\n  return null;\n}\n\nfunction getSemanaMes(data) {\n  const dia = data.getUTCDate();\n  if (dia <= 7) return 1;\n  if (dia <= 14) return 2;\n  if (dia <= 21) return 3;\n  return 4;\n}\n\nfunction getDiaSemana(data) {\n  const dias = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];\n  return dias[data.getUTCDay()];\n}\n\n// ========== 1. LEITURA DOS DADOS ==========\nconst missasRaw = $('Get row(s) in sheet').all().map(i => i.json);\nconst coroinhasRaw = $('Get row(s) in sheet1').all().map(i => i.json);\nconst restricoesRaw = $('Get row(s) in sheet2').all().map(i => i.json);\n\n// ========== 2. PROCESSAMENTO DE RESTRIÇÕES ==========\nconst bloqueioDomingoMes = {};\nconst permissaoDomingoMes = {};\nconst permissaoHorario = {};\nconst bloqueioDiaSemana = {};\nconst servirCom = {}; \n\nfor (const r of restricoesRaw) {\n  const nomeNorm = normalizarNome(r.nome);\n  const tipoRegra = String(r.tipo_regra || '').trim().toLowerCase();\n  const valor = String(r.valor || '').trim();\n  const valor2 = String(r.valor2 || '').trim();\n  const diaSemana = String(r.dia_semana || '').trim().toLowerCase();\n  const ativa = String(r.ativa || '').trim().toLowerCase();\n  \n  if (ativa !== 'sim' || !nomeNorm) continue;\n  \n  switch (tipoRegra) {\n    case 'bloqueio_domingo_mes':\n      bloqueioDomingoMes[nomeNorm] = parseInt(valor2) || parseInt(valor) || 0;\n      break;\n    case 'permissao_domingo_mes':\n      permissaoDomingoMes[nomeNorm] = parseInt(valor2) || parseInt(valor) || 0;\n      break;\n    case 'permissao_horario':\n      permissaoHorario[nomeNorm] = valor2 || valor;\n      break;\n    case 'bloqueio_dia_semana':\n      bloqueioDiaSemana[nomeNorm] = diaSemana || valor2 || valor;\n      break;\n    case 'servir_com':\n      const parNorm = normalizarNome(valor2 || valor);\n      if (parNorm) {\n        servirCom[nomeNorm] = parNorm;\n        servirCom[parNorm] = nomeNorm;\n      }\n      break;\n  }\n}\n\n// ========== 3. NORMALIZAÇÃO DOS COROINHAS ==========\nconst coroinhas = [];\nfor (const c of coroinhasRaw) {\n  if (String(c.ativo || '').trim().toLowerCase() !== 'sim') continue;\n  \n  const nomeOriginal = String(c.nome || '').trim();\n  coroinhas.push({\n    nome_original: nomeOriginal,\n    nome_norm: normalizarNome(nomeOriginal),\n    row_number: Number(c.row_number) || 0,\n    total_domingo: Number(c.total_domingo) || 0,\n    total_semana: Number(c.total_semana) || 0,\n    data_ultima_escala: c.data_ultima_escala || ''\n  });\n}\n\n// ========== 4. FILTRAR E ORDENAR MISSAS ==========\nconst hoje = new Date();\nhoje.setUTCHours(0, 0, 0, 0);\n\nconst missasFuturas = missasRaw\n  .filter(m => {\n    const d = normalizarData(m.data);\n    return d && d >= hoje;\n  })\n  .sort((a, b) => {\n    const dA = normalizarData(a.data).getTime();\n    const dB = normalizarData(b.data).getTime();\n    if (dA !== dB) return dA - dB;\n    return String(a.hora || '').localeCompare(String(b.hora || ''));\n  });\n\nfunction isElegivel(coroinha, missa) {\n  const nome = coroinha.nome_norm;\n  const dataMissa = normalizarData(missa.data);\n  if (!dataMissa) return false;\n  \n  const semanaMes = getSemanaMes(dataMissa);\n  const diaSemana = getDiaSemana(dataMissa);\n  const horarioMissa = String(missa.hora || '').trim();\n  const isDomingo = String(missa.tipo || '').trim().toLowerCase() === 'domingo';\n  \n  // Se a regra diz que SÓ pode domingo e a missa atual NÃO é domingo, bloqueia totalmente\n  if (!isDomingo && (permissaoHorario[nome] || bloqueioDiaSemana[nome] === 'domingo')) {\n    // Caso a restrição da IA defina o dia como meta\n    if (bloqueioDiaSemana[nome] && bloqueioDiaSemana[nome] !== diaSemana) return false;\n  }\n  \n  // Bloqueios diretos\n  if (isDomingo && bloqueioDomingoMes[nome] === semanaMes) return false;\n  if (isDomingo && permissaoDomingoMes[nome] && permissaoDomingoMes[nome] !== semanaMes) return false;\n  if (bloqueioDiaSemana[nome] && bloqueioDiaSemana[nome] === diaSemana) return false;\n  \n  // Se tem horário definido (ex: 19:00), barra qualquer missa que não seja nesse horário\n  if (permissaoHorario[nome] && permissaoHorario[nome] !== horarioMissa) return false;\n  \n  return true;\n}\n\n// ========== 5. EXECUÇÃO DA ESCALA ==========\nconst escalaFinal = [];\nconst coroinhasMutaveis = coroinhas.map(c => ({ ...c }));\nlet escaladosNoCicloDomingo = new Set();\n\nfor (const missa of missasFuturas) {\n  const isDomingo = String(missa.tipo || '').trim().toLowerCase() === 'domingo';\n  const campoTotal = isDomingo ? 'total_domingo' : 'total_semana';\n  \n  if (isDomingo) {\n    const elegiveisDispo = coroinhasMutaveis.filter(c => isElegivel(c, missa));\n    if (elegiveisDispo.every(c => escaladosNoCicloDomingo.has(c.nome_norm))) {\n      escaladosNoCicloDomingo.clear();\n    }\n  }\n\n  let elegiveis = coroinhasMutaveis.filter(c => isElegivel(c, missa));\n\n  elegiveis.sort((a, b) => {\n    if (a[campoTotal] !== b[campoTotal]) return a[campoTotal] - b[campoTotal];\n    const dA = normalizarData(a.data_ultima_escala) ? normalizarData(a.data_ultima_escala).getTime() : 0;\n    const dB = normalizarData(b.data_ultima_escala) ? normalizarData(b.data_ultima_escala).getTime() : 0;\n    return dA - dB;\n  });\n\n  if (isDomingo) {\n    const prioridade = elegiveis.filter(c => !escaladosNoCicloDomingo.has(c.nome_norm));\n    if (prioridade.length > 0) {\n      elegiveis = [...prioridade, ...elegiveis.filter(c => escaladosNoCicloDomingo.has(c.nome_norm))];\n    }\n  }\n\n  let selecionados = [];\n\n  for (const candidato of elegiveis) {\n    if (selecionados.length >= 3) break;\n    if (selecionados.some(s => s.nome_norm === candidato.nome_norm)) continue;\n\n    const parNome = servirCom[candidato.nome_norm];\n\n    if (parNome) {\n      const oPar = coroinhasMutaveis.find(c => c.nome_norm === parNome);\n      const parElegivel = oPar && isElegivel(oPar, missa);\n      const jaSelecionado = selecionados.some(s => s.nome_norm === parNome);\n\n      if (parElegivel && !jaSelecionado && (selecionados.length <= 1)) {\n        selecionados.push(candidato);\n        selecionados.push(oPar);\n      }\n    } else {\n      selecionados.push(candidato);\n    }\n  }\n\n  // Preenchimento de segurança apenas com quem REALMENTE pode estar ali\n  if (selecionados.length < 3) {\n    let suplentes = coroinhasMutaveis.filter(c => isElegivel(c, missa) && !selecionados.some(s => s.nome_norm === c.nome_norm));\n    selecionados.push(...suplentes.slice(0, 3 - selecionados.length));\n  }\n\n  for (const c of selecionados.slice(0, 3)) {\n    const idx = coroinhasMutaveis.findIndex(cm => cm.nome_norm === c.nome_norm);\n    if (idx !== -1) {\n      coroinhasMutaveis[idx][campoTotal]++;\n      coroinhasMutaveis[idx].data_ultima_escala = missa.data;\n    }\n    if (isDomingo) escaladosNoCicloDomingo.add(c.nome_norm);\n\n    escalaFinal.push({\n      data_missa: missa.data,\n      tipo: missa.tipo,\n      hora: missa.hora,\n      nome: c.nome_original,\n      data_geracao: new Date().toLocaleString('pt-BR')\n    });\n  }\n}\n\n$getWorkflowStaticData('global').escala = escalaFinal;\n\nreturn coroinhasMutaveis.map(c => ({\n  json: {\n    row_number: Number(c.row_number),\n    nome: c.nome_original,\n    total_domingo: Number(c.total_domingo),\n    total_semana: Number(c.total_semana),\n    data_ultima_escala: c.data_ultima_escala || ''\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -32
+      ],
+      "id": "af8bcfca-46b4-4cff-ae72-b8fecf41d72c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1211127165,
+          "mode": "list",
+          "cachedResultName": "Escala_gerais",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=1211127165"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "={{ $json.tipo }}",
+            "hora": "={{ $json.hora }}",
+            "data_missa": "={{ $json.data_missa }}",
+            "nome": "={{ $json.nome }}",
+            "data_geracao": "={{ $json.data_geracao }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "data_missa",
+              "displayName": "data_missa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_geracao",
+              "displayName": "data_geracao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1408,
+        -32
+      ],
+      "id": "4bfb9665-8e06-47fd-ae6c-52f62d33d65c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1122971704,
+          "mode": "list",
+          "cachedResultName": "Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=1122971704"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data_ultima_escala": "={{ $json.data_ultima_escala }}",
+            "row_number": "={{ $json.row_number }}",
+            "total_domingo": "={{ $json.total_domingo }}",
+            "total_semana": "={{ $json.total_semana }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ativo",
+              "displayName": "ativo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_domingo",
+              "displayName": "total_domingo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_semana",
+              "displayName": "total_semana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_ultima_escala",
+              "displayName": "data_ultima_escala",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "observacao",
+              "displayName": "observacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -32
+      ],
+      "id": "e156d833-69a8-4043-8380-157ffb59e42a",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "3483de4d-5e75-4e61-8ef8-9d8dd7be3873",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recupera a escala gerada no nó principal\nconst escala = $getWorkflowStaticData('global').escala || [];\n\nif (escala.length === 0) {\n  return [{ json: { text: \"Nenhuma escala foi gerada para formatação.\" } }];\n}\n\n// Agrupar por data e hora para montar os blocos das missas\nconst grupos = {};\nfor (const item of escala) {\n  const chave = `${item.data_missa} | ${item.hora}`;\n  if (!grupos[chave]) {\n    grupos[chave] = {\n      data: item.data_missa,\n      hora: item.hora,\n      coroinhas: []\n    };\n  }\n  grupos[chave].coroinhas.push(item.nome);\n}\n\n// Função para descobrir o dia da semana por extenso em português\nfunction obterDiaSemanaExtenso(dataStr) {\n  const partes = dataStr.split('/');\n  if (partes.length !== 3) return '';\n  const dia = parseInt(partes[0], 10);\n  const mes = parseInt(partes[1], 10) - 1;\n  const ano = parseInt(partes[2], 10);\n  \n  // Cria a data local de forma segura\n  const data = new Date(ano, mes, dia);\n  const diasSemana = [\n    'Domingo', 'Segunda-feira', 'Terça-feira', \n    'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'\n  ];\n  return diasSemana[data.getDay()] || '';\n}\n\n// Montar o corpo da mensagem\nlet mensagem = \"📅 *ESCALA DE COROINHAS*\\n\\n\";\n\nfor (const chave in grupos) {\n  const g = grupos[chave];\n  const diaSemana = obterDiaSemanaExtenso(g.data);\n  \n  mensagem += `📆 *${g.data} (${diaSemana})* — ⏰ *${g.hora}*\\n`;\n  for (const coroinha of g.coroinhas) {\n    mensagem += `   👤 ${coroinha}\\n`;\n  }\n  mensagem += \"──────────────────────────────\\n\";\n}\n\n// Rodapé com informações extras\nconst totalServicos = escala.length;\nconst dataGeracao = escala[0]?.data_geracao || new Date().toLocaleString('pt-BR');\n\nmensagem += `\\n📊 *Total de serviços:* ${totalServicos}\\n`;\nmensagem += `🕒 *Gerado em:* ${dataGeracao}`;\n\nreturn [{ json: { text: mensagem } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        -32
+      ],
+      "id": "c0298c01-50fa-4ea8-8dd6-0dac46937020",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "1057415972",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1808,
+        -32
+      ],
+      "id": "e0359674-478b-4bf5-be70-7e3998182c4d",
+      "name": "Send a text message",
+      "webhookId": "0b2c9b7b-f521-4fbd-8169-15a507d55f2b",
+      "credentials": {
+        "telegramApi": {
+          "id": "OY92FHbmoP8W6v1z",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const escala =\n  $getWorkflowStaticData('global').escala || [];\n\nif (escala.length === 0) {\n  return [{\n    json: {\n      erro: 'Nenhuma escala foi gerada'\n    }\n  }];\n}\n\nreturn escala.map(item => ({\n  json: item\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -32
+      ],
+      "id": "75435e6f-fd82-496e-915a-5f006f76c696",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "372c4cf0-39ee-47c6-8e20-d87be07145e6",
+      "name": "Telegram Trigger",
+      "webhookId": "a1a5ae3a-ec6a-4a6f-b6f8-df9f47b20675",
+      "credentials": {
+        "telegramApi": {
+          "id": "OY92FHbmoP8W6v1z",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/gerar_escala",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "a43e5a44-17a8-42b0-87e6-63a217fd3ba8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "escala"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "986acd65-5ed6-4bf3-bf1b-641282a07d9f",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/add_coroinhas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "coroinhas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b0366fdf-6524-45a1-8817-858a43227074",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/add_restricao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "restrição"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6979eab7-ef8b-44cc-8148-65c8c0f4bc0b",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/add_missa",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Santa Missa"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "f3fe3ebe-8348-42f9-b30c-7f0bea7bf690",
+      "name": "Switch",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = $json.message.text;\n\nconst nomes = texto\n  .replace(/^\\/add_coroinhas/i, '')\n  .split('\\n')\n  .map(n => n.trim())\n  .filter(n => n);\n\nreturn nomes.map(nome => ({\n  json: {\n    nome,\n    ativo: 'sim',\n    somente_dias: '',\n    total_domingo: 0,\n    total_semana: 0,\n    data_ultima_escala: '',\n    observacao: ''\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        352
+      ],
+      "id": "e5ac86fa-8625-4470-9a5c-ec7ada8e3d03",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1122971704,
+          "mode": "list",
+          "cachedResultName": "Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=1122971704"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $json.nome }}",
+            "ativo": "={{ $json.ativo }}",
+            "somente_dias": "={{ $json.somente_dias }}",
+            "total_domingo": "={{ $json.total_domingo }}",
+            "total_semana": "={{ $json.total_semana }}",
+            "data_ultima_escala": "={{ $json.data_ultima_escala }}",
+            "observacao": "={{ $json.observacao }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ativo",
+              "displayName": "ativo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "somente_dias",
+              "displayName": "somente_dias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_domingo",
+              "displayName": "total_domingo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_semana",
+              "displayName": "total_semana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_ultima_escala",
+              "displayName": "data_ultima_escala",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "observacao",
+              "displayName": "observacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        352
+      ],
+      "id": "8185aef0-3cf6-40ec-9411-084a2ec0ff86",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1057415972",
+        "text": "=={{ \"✅ \" + $json.total + \" coroinhas cadastrados\" }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        352
+      ],
+      "id": "4326a5bd-8d72-4578-84ba-dc96fe6f24ef",
+      "name": "Send a text message1",
+      "webhookId": "816561d4-78c7-4b8b-ba3c-45952cd6a4de",
+      "credentials": {
+        "telegramApi": {
+          "id": "OY92FHbmoP8W6v1z",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    total: $input.all().length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        352
+      ],
+      "id": "4ebf1984-164a-43b1-9f0f-439fc329baa1",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remove espaços extras ou quebras de linha que a IA possa ter deixado no início/fim\nlet respostaPura = $json.choices[0].message.content.trim();\n\n// Caso a IA ainda insista em colocar as três crases do markdown, isso limpa\nif (respostaPura.startsWith(\"```\")) {\n  respostaPura = respostaPura.replace(/^```json\\s*/i, \"\").replace(/```$/, \"\").trim();\n}\n\ntry {\n  // Transforma o texto em um array de objetos JavaScript reais\n  const regras = JSON.parse(respostaPura);\n  \n  // Retorna os itens formatados para o n8n conseguir enviar linha por linha pro Google Sheets\n  return regras.map(regra => ({\n    json: {\n      nome: String(regra.nome || '').toUpperCase().trim(),\n      tipo_regra: String(regra.tipo_regra || '').toLowerCase().trim(),\n      valor: String(regra.valor || '').trim(),\n      valor2: String(regra.valor2 || '').trim(),\n      dia_semana: String(regra.dia_semana || '').toLowerCase().trim(),\n      ativa: String(regra.ativa || 'sim').toLowerCase().trim()\n    }\n  }));\n\n} catch (erro) {\n  // Se a IA falhar feio e mandar um texto inválido, gera um log de erro controlado\n  return [{\n    json: {\n      erro: \"A IA não retornou um JSON válido.\",\n      texto_recebido: respostaPura\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        528
+      ],
+      "id": "67e6339c-9a66-4cd4-b5bc-8b9dfcbc5790",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2006224172,
+          "mode": "list",
+          "cachedResultName": "Restricoes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=2006224172"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "={{ $json.tipo }}",
+            "valor": "={{ $json.valor }}",
+            "nome": "={{ $json.nome }}",
+            "ativa": "={{ $json.ativa }}",
+            "tipo_regra": "={{ $json.tipo_regra }}",
+            "valor2": "={{ $json.valor2 }}",
+            "dia_semana": "={{ $json.dia_semana }}",
+            "observacao2": "={{ $json.observacao2 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ativa",
+              "displayName": "ativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tipo_regra",
+              "displayName": "tipo_regra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "valor2",
+              "displayName": "valor2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dia_semana",
+              "displayName": "dia_semana",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "observacao2",
+              "displayName": "observacao2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        528
+      ],
+      "id": "c56064ba-336b-4017-8d7c-55f1484dc88b",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Limpeza e normalização total das linhas do Telegram\nconst textoBruto = $json.message.text || '';\nconst textoNormalizado = textoBruto.replace(/\\r/g, '').toUpperCase().trim();\nconst linhas = textoNormalizado.split('\\n').map(l => l.trim()).filter(l => l);\n\nconst meses = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];\nconst mapaDias = { 'DOMINGO': 0, 'SEGUNDA': 1, 'TERÇA': 2, 'QUARTA': 3, 'QUINTA': 4, 'SEXTA': 5, 'SÁBADO': 6, 'TERCA': 2, 'SABADO': 6 };\n\nlet nomeMes = '';\nlet vagas = 3;\n\n// 2. Extração inteligente de Mês e Vagas no texto completo\nfor (const linha of linesProc = linhas.map(l => l.replace('/ADD_MISSA', '').trim())) {\n  const partes = linha.split(/\\s+/);\n  for (let i = 0; i < partes.length; i++) {\n    if (meses.includes(partes[i])) {\n      nomeMes = partes[i];\n    }\n    if (partes[i] === 'VAGAS' && partes[i + 1]) {\n      vagas = Number(partes[i + 1]) || 3;\n    }\n  }\n}\n\nconst numMes = meses.indexOf(nomeMes);\nconst ano = new Date().getFullYear();\n\nif (numMes === -1) {\n  return [{ json: { erro: `Mês não identificado no texto recebido.`, texto: textoBruto } }];\n}\n\n// 3. Mapeamento das regras de dias e horários fornecidos\nconst diasSolicitados = [];\nfor (const linha of linhas) {\n  if (linha.includes('/ADD_MISSA') || linha.includes('VAGAS') || meses.some(m => linha.includes(m))) {\n    if (!mapaDias[linha.split(/\\s+/)[0]]) continue; \n  }\n  \n  const partes = linha.split(/\\s+/);\n  const diaTexto = partes[0];\n  if (mapaDias[diaTexto] !== undefined) {\n    const horaTexto = partes[1] ? partes[1].toLowerCase().replace('h', ':00') : '00:00';\n    diasSolicitados.push({\n      diaSemana: mapaDias[diaTexto],\n      hora: horaTexto.padStart(5, '0'),\n      tipo: diaTexto === 'DOMINGO' ? 'Domingo' : 'Semana'\n    });\n  }\n}\n\n// 4. Geração das datas do mês correspondente\nconst resultado = [];\nconst dataLoop = new Date(Date.UTC(ano, numMes, 1, 12, 0, 0));\n\nwhile (dataLoop.getUTCMonth() === numMes) {\n  const diaSemanaAtual = dataLoop.getUTCDay();\n  const correspondentes = diasSolicitados.filter(d => d.diaSemana === diaSemanaAtual);\n  \n  for (const c of correspondentes) {\n    const diaStr = String(dataLoop.getUTCDate()).padStart(2, '0');\n    const mesStr = String(dataLoop.getUTCMonth() + 1).padStart(2, '0');\n    \n    resultado.push({\n      json: {\n        data: `${diaStr}/${mesStr}/${ano}`,\n        tipo: c.tipo,\n        hora: c.hora,\n        vagas: vagas,\n        observacao: `Missa automática: ${nomeMes}`\n      }\n    });\n  }\n  dataLoop.setUTCDate(dataLoop.getUTCDate() + 1);\n}\n\n// 5. Ordenação Cronológica Estrita\nreturn resultado.sort((a, b) => {\n  const [diaA, mesA, anoA] = a.json.data.split('/');\n  const [diaB, mesB, anoB] = b.json.data.split('/');\n  return new Date(`${anoA}-${mesA}-${diaA}T${a.json.hora}`) - new Date(`${anoB}-${mesB}-${diaB}T${b.json.hora}`);\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        688
+      ],
+      "id": "e99b6c42-aaed-4c8e-b41c-2007511924c9",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM",
+          "mode": "list",
+          "cachedResultName": "Escala de Coroinhas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Missas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YP79bwVg30IczfPsgI8yGvKS-FAsmROZdrPjuga3FkM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "tipo": "={{ $json.tipo }}",
+            "data": "={{ $json.data }}",
+            "hora": "={{ $json.hora }}",
+            "vagas": "={{ $json.vagas }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vagas",
+              "displayName": "vagas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "observacao",
+              "displayName": "observacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        688
+      ],
+      "id": "623f2f0c-d390-4a84-a495-c5b789f3accc",
+      "name": "Append row in sheet3",
+      "credentials": {
+        "googleApi": {
+          "id": "U7KjeUgDUFBmHvU2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Você é um assistente de automação que converte texto de restrições de coroinhas para um formato JSON estrito.\\n\\nSua resposta deve ser um array de objetos JSON, onde cada objeto segue exatamente esta estrutura:\\n{\\n  \\\"nome\\\": \\\"NOME DO COROINHA (SEMPRE EM MAIÚSCULAS)\\\",\\n  \\\"tipo_regra\\\": \\\"tipo_da_regra\\\",\\n  \\\"valor\\\": \\\"valor_1\\\",\\n  \\\"valor2\\\": \\\"valor_2\\\",\\n  \\\"dia_semana\\\": \\\"dia_ou_vazio\\\",\\n  \\\"ativa\\\": \\\"sim\\\"\\n}\\n\\nTipos de regras válidos:\\n- 'bloqueio_domingo_mes' (ex: valor: '1' para primeiro domingo)\\n- 'permissao_domingo_mes'\\n- 'permissao_horario' (ex: valor: '09:00')\\n- 'bloqueio_dia_semana' (ex: dia_semana: 'quinta')\\n- 'servir_com' (ex: valor2: 'NOME DO IRMAO')\\n\\nExemplo de entrada: \\\"Heitor e Gabriel são irmãos e devem servir juntos no domingo às 9h\\\"\\nExemplo de saída:\\n[\\n  { \\\"nome\\\": \\\"HEITOR\\\", \\\"tipo_regra\\\": \\\"servir_com\\\", \\\"valor\\\": \\\"\\\", \\\"valor2\\\": \\\"GABRIEL\\\", \\\"dia_semana\\\": \\\"domingo\\\", \\\"ativa\\\": \\\"sim\\\" },\\n  { \\\"nome\\\": \\\"GABRIEL\\\", \\\"tipo_regra\\\": \\\"servir_com\\\", \\\"valor\\\": \\\"\\\", \\\"valor2\\\": \\\"HEITOR\\\", \\\"dia_semana\\\": \\\"domingo\\\", \\\"ativa\\\": \\\"sim\\\" },\\n  { \\\"nome\\\": \\\"HEITOR\\\", \\\"tipo_regra\\\": \\\"permissao_horario\\\", \\\"valor\\\": \\\"09:00\\\", \\\"valor2\\\": \\\"\\\", \\\"dia_semana\\\": \\\"domingo\\\", \\\"ativa\\\": \\\"sim\\\" },\\n  { \\\"nome\\\": \\\"GABRIEL\\\", \\\"tipo_regra\\\": \\\"permissao_horario\\\", \\\"valor\\\": \\\"09:00\\\", \\\"valor2\\\": \\\"\\\", \\\"dia_semana\\\": \\\"domingo\\\", \\\"ativa\\\": \\\"sim\\\" }\\n]\\n\\nResponda APENAS o JSON final, sem formatação markdown (sem ```json), sem saudações e sem explicações.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.message.text.replace(/\\\\/g, '\\\\\\\\').replace(/\\\"/g, '\\\\\\\"').replace(/\\n/g, '\\\\n').replace(/\\r/g, '\\\\r').replace(/\\t/g, '\\\\t') }}\"\n    }\n  ],\n  \"temperature\": 0.1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        480
+      ],
+      "id": "a232f56e-5a26-417d-ba55-0968bb8be0e0",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "dYhRuO420b0gZA1L",
+          "name": "Bearer Auth account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet2": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet3": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "93a9e156-086f-4be3-926a-f5c0dbccf9d9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cb670ad023ce81b36ebea578224e1f43705993c33cec8785906ad38466dcfb15"
+  },
+  "nodeGroups": [],
+  "id": "Ha6yJfkiWa0iPn0z",
+  "tags": []
+}
